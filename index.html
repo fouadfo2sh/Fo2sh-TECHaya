@@ -630,7 +630,8 @@ body.has-actions .bottombar{bottom:var(--fsb)}
   box-shadow:0 0 16px -6px rgba(124,206,226,.9);cursor:pointer}
 .tcheck.armed:active{background:rgba(124,206,226,.3)}
 .tcheck.done{opacity:1;border-color:transparent;color:#061019;background:linear-gradient(180deg,#B7EBF5,#7CCEE2);
-  box-shadow:0 0 18px -6px rgba(124,206,226,.9)}
+  box-shadow:0 0 18px -6px rgba(124,206,226,.9);cursor:pointer}
+.tcheck.done:active{filter:brightness(.9)}
 @media (min-width:900px){ .tcheck{width:32px;height:32px} .tcheck svg{width:17px;height:17px} }
 /* 16: breadcrumb separator is a small chevron */
 .crumb .csep{display:inline-flex;align-items:center;color:rgba(148,243,250,.4)}
@@ -2552,15 +2553,16 @@ function rowBtn(o){
   return b;
 }
 
-/* ---------- the publish check: list only, enabled only while the status is "مرفوع" ---------- */
+/* ---------- the publish check: toggles "مرفوع" <-> "تم النشر", one tap, no confirm ---------- */
 function checkBtn(cfg){
   var state = (cfg && cfg.state) ? cfg.state : "off";
+  var live = (state === "armed" || state === "done");
   var s = el("span","tcheck" + (state === "done" ? " done" : (state === "armed" ? " armed" : "")));
   s.appendChild(svg(I.check, 15));
   s.setAttribute("role","button");
-  s.setAttribute("aria-label","تم النشر");
-  s.setAttribute("title","تم النشر");
-  if(state === "armed"){
+  s.setAttribute("aria-label", state === "done" ? "رجّعها «مرفوع»" : "اتعلّم «تم النشر»");
+  s.setAttribute("title", state === "done" ? "رجّعها «مرفوع»" : "اتعلّم «تم النشر»");
+  if(live){
     s.setAttribute("tabindex","0");
     s.onclick = function(ev){ if(ev){ ev.preventDefault(); ev.stopPropagation(); } cfg.fn(); };
     s.onkeydown = function(ev){
@@ -2576,16 +2578,23 @@ function tCheck(sid, node){
   var st = statusOf(node);
   return {
     state: (st === "تم النشر") ? "done" : (st === "مرفوع" ? "armed" : "off"),
-    fn: function(){ publishNode(sid, node); }
+    fn: function(){ togglePublish(sid, node); }
   };
 }
-function publishNode(sid, node){
+function togglePublish(sid, node){
   if(!canWrite(sid)) return;
-  if(statusOf(node) !== "مرفوع") return;
-  node.status = "تم النشر";
-  saveSection(sid);
-  render();
-  toast("اتعلّم «تم النشر»");
+  var st = statusOf(node);
+  if(st === "مرفوع"){
+    node.status = "تم النشر";
+    saveSection(sid);
+    render();
+    toast("اتعلّم «تم النشر»");
+  } else if(st === "تم النشر"){
+    node.status = "مرفوع";
+    saveSection(sid);
+    render();
+    toast("رجعت «مرفوع»");
+  }
 }
 
 /* ---------- long press: a menu instead of a button on the card ---------- */
