@@ -2540,13 +2540,13 @@ function rowBtn(o){
   var rt = el("span","rt");
   var line = el("span","rtline");
   line.appendChild(el("span","rtx", o.title || "بدون اسم"));
-  if(o.check) line.appendChild(checkBtn(o.check));
   rt.appendChild(line);
   body.appendChild(rt);
   if(o.meta) body.appendChild(el("span","rm", o.meta));
   b.appendChild(body);
   b.appendChild(el("span","spacer"));
   if(o.badge){ b.appendChild(el("span","badge " + o.badgeCls, o.badge)); }
+  if(o.check) b.appendChild(checkBtn(o.check));
   var ch = el("span","chev"); ch.appendChild(svg(I.chev, 18)); b.appendChild(ch);
   b.onclick = o.onclick;
   return b;
